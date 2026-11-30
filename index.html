@@ -15,7 +15,7 @@
         <span class="brand-mark" aria-hidden="true">lol</span>
         <span class="brand-copy">
           <strong>lost<span>&</span>found eyy</strong>
-          <small>GOOD SHEPHERD CATHEDRAL SCHOOL</small>         
+          <small>GOOD SHEPHERD CATHEDRAL SCHOOL</small>
         </span>
       </a>
       <div class="portal-label"><span class="status-dot"></span> STUDENT PORTAL</div>
@@ -57,7 +57,8 @@
     </main>
   </div>
 
-  <!-- Item details modal -->
+  <button class="add-item-button" id="addItemButton" type="button" aria-label="Add a found item" title="Submit a found item">+</button>
+
   <div class="modal-backdrop" id="itemModal" aria-hidden="true">
     <section class="item-modal" role="dialog" aria-modal="true" aria-labelledby="modalItemName">
       <button class="modal-close" id="closeModal" aria-label="Close item details">×</button>
@@ -77,12 +78,20 @@
         <h2 class="details-heading">Item details</h2>
         <div class="detail-list">
           <div class="detail-row">
+            <span class="detail-icon">#</span>
+            <div><small>Tag number</small><strong id="modalTagNumber"></strong></div>
+          </div>
+          <div class="detail-row">
             <span class="detail-icon">▦</span>
-            <div><small>Date surrendered</small><strong id="modalDate"></strong></div>
+            <div><small>Date found</small><strong id="modalDate"></strong></div>
           </div>
           <div class="detail-row">
             <span class="detail-icon">⚲</span>
             <div><small>Location found</small><strong id="modalLocation"></strong></div>
+          </div>
+          <div class="detail-row">
+            <span class="detail-icon">♙</span>
+            <div><small>Surrendered by</small><strong id="modalSurrenderedBy"></strong></div>
           </div>
           <div class="detail-row">
             <div>
@@ -100,6 +109,59 @@
           <p class="claim-note">A school administrator will verify ownership before an item is released.</p>
         </div>
       </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop upload-backdrop" id="uploadModal" aria-hidden="true">
+    <section class="upload-modal" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+      <button class="modal-close" id="closeUploadModal" type="button" aria-label="Close upload form">×</button>
+      <div class="upload-heading">
+        <p class="eyebrow">STUDENT SUBMISSION</p>
+        <h2 id="uploadTitle">Submit a Found Item</h2>
+        <p>Share the details so its owner can find it.</p>
+      </div>
+
+      <form id="uploadForm">
+        <label class="photo-upload" for="itemPhoto">
+          <img id="photoPreview" alt="Selected item preview" hidden>
+          <span class="photo-upload-placeholder" id="photoPlaceholder">
+            <span class="photo-upload-icon">＋</span>
+            <strong>Upload item photo</strong>
+            <small>Choose a clear photo from your device</small>
+          </span>
+        </label>
+        <input id="itemPhoto" name="itemPhoto" type="file" accept="image/*" required>
+
+        <div class="upload-field">
+          <label for="newItemName">Item name <span>*</span></label>
+          <input id="newItemName" name="itemName" type="text" maxlength="80" placeholder="e.g. Blue water bottle" required>
+        </div>
+
+        <div class="upload-field">
+          <label for="newItemDescription">Description</label>
+          <textarea id="newItemDescription" name="description" rows="3" maxlength="500" placeholder="Describe the item, including identifying features..."></textarea>
+        </div>
+
+        <div class="upload-fields-two">
+          <div class="upload-field">
+            <label for="newItemLocation">Location found <span>*</span></label>
+            <input id="newItemLocation" name="location" type="text" maxlength="100" placeholder="e.g. School library" required>
+          </div>
+          <div class="upload-field">
+            <label for="newItemDate">Date found <span>*</span></label>
+            <input id="newItemDate" name="date" type="date" required>
+          </div>
+        </div>
+
+        <div class="upload-field">
+          <label for="newItemSurrenderedBy">Found / surrendered by <span>*</span></label>
+          <input id="newItemSurrenderedBy" name="surrenderedBy" type="text" maxlength="100" placeholder="Name of the person submitting the item" required>
+          <small class="field-hint">For this prototype, this name is visible in the item details.</small>
+        </div>
+
+        <p class="tag-generation-note"><span>ⓘ</span> A unique tag number will be assigned after successful submission.</p>
+        <button class="submit-item-button" id="submitItemButton" type="submit">Submit Item</button>
+      </form>
     </section>
   </div>
 
