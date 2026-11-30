@@ -54,117 +54,65 @@ const photoPreview = document.getElementById("photoPreview");
 const photoPlaceholder = document.getElementById("photoPlaceholder");
 const submitItemButton = document.getElementById("submitItemButton");
 
-const DB_NAME = "lostFoundStudentPortal";
-const DB_VERSION = 1;
-const ITEM_STORE = "submittedItems";
-const META_STORE = "metadata";
-
 let activeTab = "home";
 let selectedItem = null;
 let lastFocusedElement = null;
 let toastTimer;
 let previewObjectUrl = null;
 
-function openDatabase() {
-  return new Promise((resolve, reject) => {
-    if (!("indexedDB" in window)) {
-      reject(new Error("This browser does not support IndexedDB."));
-      return;
-    }
 
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+const API_URL = "https://gscs-lost-found-api.jesseniaadela-e.workers.dev";
 
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(ITEM_STORE)) {
-        db.createObjectStore(ITEM_STORE, { keyPath: "id" });
-      }
-      if (!db.objectStoreNames.contains(META_STORE)) {
-        db.createObjectStore(META_STORE, { keyPath: "key" });
-      }
-    };
+async function loadServerItems() {
+  const response = await fetch(`${API_URL}/items`);
 
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
+  if (!response.ok) {
+    throw new Error("Could not retrieve items from the server.");
+  }
+
+  const data = await response.json();
+
+  if (!data.success) {
+    throw new Error(data.message || "Could not load items.");
+  }
+
+  return data.items.map(record => ({
+    id: record.id,
+    tagNumber: record.tag_number,
+    name: record.item_name,
+    brand: "School submission",
+    image: record.image_path || "images/filler.jpg",
+    location: record.location_found,
+    date: record.date_found,
+    surrenderedBy: record.surrendered_by || "",
+    description: record.description || "",
+    status: "Available",
+    archived: false
+  }));
 }
 
-async function loadSubmittedItems() {
-  const db = await openDatabase();
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(ITEM_STORE, "readonly");
-    const request = transaction.objectStore(ITEM_STORE).getAll();
-
-    request.onsuccess = () => {
-      const savedItems = request.result.map(record => ({
-        ...record,
-        image: record.imageBlob ? URL.createObjectURL(record.imageBlob) : "",
-        archived: Boolean(record.archived),
-        status: record.archived ? "Archived" : "Available"
-      }));
-      resolve(savedItems);
-    };
-    request.onerror = () => reject(request.error);
-    transaction.oncomplete = () => db.close();
-    transaction.onerror = () => {
-      db.close();
-      reject(transaction.error);
-    };
+async function submitItemToServer(formData) {
+  const response = await fetch(`${API_URL}/items`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      item_name: formData.name,
+      description: formData.description,
+      location_found: formData.location,
+      date_found: formData.date,
+      surrendered_by: formData.surrenderedBy
+    })
   });
-}
 
-async function saveSubmittedItem(formData, imageFile) {
-  const db = await openDatabase();
+  const data = await response.json();
 
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([ITEM_STORE, META_STORE], "readwrite");
-    const itemStore = transaction.objectStore(ITEM_STORE);
-    const metaStore = transaction.objectStore(META_STORE);
-    const sequenceRequest = metaStore.get("tagSequence");
-    let savedItem;
+  if (!response.ok || !data.success) {
+    throw new Error(data.message || "Item submission failed.");
+  }
 
-    sequenceRequest.onsuccess = () => {
-      const nextSequence = (sequenceRequest.result?.value || 0) + 1;
-      const year = new Date().getFullYear();
-      const tagNumber = `LF-${year}-${String(nextSequence).padStart(4, "0")}`;
-
-      savedItem = {
-        id: `submitted-${Date.now()}-${Math.random().toString(16).slice(2)}`,
-        tagNumber,
-        name: formData.name,
-        brand: "Student submission",
-        imageBlob: imageFile,
-        location: formData.location,
-        date: formData.date,
-        surrenderedBy: formData.surrenderedBy,
-        description: formData.description || "No additional description provided.",
-        status: "Available",
-        archived: false,
-        createdAt: new Date().toISOString()
-      };
-
-      metaStore.put({ key: "tagSequence", value: nextSequence });
-      itemStore.add(savedItem);
-    };
-
-    transaction.oncomplete = () => {
-      db.close();
-      resolve({
-        ...savedItem,
-        image: URL.createObjectURL(imageFile)
-      });
-    };
-    transaction.onerror = () => {
-      const error = transaction.error || new Error("Could not save the item.");
-      db.close();
-      reject(error);
-    };
-    transaction.onabort = () => {
-      const error = transaction.error || new Error("The item submission was cancelled.");
-      db.close();
-      reject(error);
-    };
-  });
+  return data.item;
 }
 
 function escapeHTML(value = "") {
@@ -319,12 +267,11 @@ uploadForm.addEventListener("submit", async event => {
   submitItemButton.textContent = "Submitting...";
 
   try {
-    const newItem = await saveSubmittedItem(formData, imageFile);
-    items.unshift(newItem);
+    const newItem = await submitItemToServer(formData);
     searchInput.value = "";
     setActiveTab("home");
     closeUploadModal();
-    showToast(`Item submitted successfully! Tag number: ${newItem.tagNumber}`);
+    showToast(`Submitted for admin review! Tag number: ${newItem.tagNumber}`);
   } catch (error) {
     console.error("Item submission failed:", error);
     showToast("The item could not be saved. Please try again.");
@@ -375,11 +322,11 @@ claimButton.addEventListener("click", () => {
 
 async function initializePortal() {
   try {
-    const savedItems = await loadSubmittedItems();
-    items = [...savedItems, ...items];
+    const serverItems = await loadServerItems();
+    items = [...serverItems, ...items];
   } catch (error) {
-    console.error("Could not load saved submissions:", error);
-    showToast("Browser storage could not be opened. New submissions may not be saved.");
+    console.error("Could not load server items:", error);
+    showToast("Could not load server items. Please try again later.");
   }
   renderItems();
 }
