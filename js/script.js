@@ -91,19 +91,19 @@ async function loadServerItems() {
   }));
 }
 
-async function submitItemToServer(formData) {
+async function submitItemToServer(formData, imageFile) {
+  const uploadData = new FormData();
+
+  uploadData.append("item_name", formData.name);
+  uploadData.append("description", formData.description);
+  uploadData.append("location_found", formData.location);
+  uploadData.append("date_found", formData.date);
+  uploadData.append("surrendered_by", formData.surrenderedBy);
+  uploadData.append("itemPhoto", imageFile);
+
   const response = await fetch(`${API_URL}/items`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      item_name: formData.name,
-      description: formData.description,
-      location_found: formData.location,
-      date_found: formData.date,
-      surrendered_by: formData.surrenderedBy
-    })
+    body: uploadData
   });
 
   const data = await response.json();
@@ -267,7 +267,7 @@ uploadForm.addEventListener("submit", async event => {
   submitItemButton.textContent = "Submitting...";
 
   try {
-    const newItem = await submitItemToServer(formData);
+    const newItem = await submitItemToServer(formData, imageFile);
     searchInput.value = "";
     setActiveTab("home");
     closeUploadModal();
