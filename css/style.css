@@ -24,26 +24,24 @@ body {
   linear-gradient(135deg, #FFFAF9 0%, #F8EEEE 52%, #FCF8F7 100%);
   font-family: "DM Sans", sans-serif;
 }
+
 body.modal-open { overflow: hidden; }
 button, input, textarea { font: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
 
 .page-shell { width: min(1200px, calc(100% - 64px)); margin: 0 auto; }
-.site-header {
-  min-height: 94px; display: flex; align-items: center; justify-content: space-between;
-  border-bottom: 1px solid rgba(190, 125, 130, .24);
-}
-.brand { display: inline-flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
-.brand-mark {
-  display: grid; place-items: center; width: 43px; height: 43px; border-radius: 14px;
-  color: #fff; background: #9B3039; font-size: 25px; box-shadow: 0 5px 12px #9B303938;
-}
-.brand-copy { display: grid; gap: 2px; }
-.brand-copy strong { font: 800 21px "Manrope", sans-serif; letter-spacing: -.9px; }
-.brand-copy strong span { color: #9B3039; }
-.brand-copy small { color: #8D7073; font-size: 8px; font-weight: 700; letter-spacing: 1.45px; }
-.portal-label { display: flex; align-items: center; gap: 8px; color: #80565A; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; }
+
+.site-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100vw; min-height: 76px; margin-left: calc(50% - 50vw); padding: 22px 5%; box-sizing: border-box; border-radius: 0; background: #C9050B;color: #FFFFFF; box-shadow: 0 4px 16px rgba(199, 46, 61, 0.12); backdrop-filter: blur(8px); }   
+
+.brand {display: inline-flex; align-items: center; gap: 12px; min-width: 0; color: #FFFFFF; text-decoration: none;}
+.brand-mark {display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; flex: 0 0 48px; overflow: hidden; border-radius: 50%; background: #9B3039; box-shadow: 0 5px 12px #9B303938; flex-shrink: 0; border-radius: 16px;}
+.brand-mark img {display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit;}
+.brand-copy { display: grid; gap: 2px;}
+.brand-copy strong {color: #FFFFFF; font: 800 21px "Manrope", sans-serif; letter-spacing: -.9px;}
+.brand-copy strong span {color: #85282f;}
+.brand-copy small {color: #bca1a3; font-size: 8px; font-weight: 700; letter-spacing: 1.45px;}
+.portal-label { display: flex; align-items: center; gap: 9px; flex-shrink: 0; color: #ffffffd9; font-size: 10px; font-weight: 700; letter-spacing: 1.4px;}
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #80a48e; box-shadow: 0 0 0 4px #80a48e20; }
 
 .intro { padding: 0 0 5px; }
@@ -102,8 +100,8 @@ button { cursor: pointer; }
 .add-item-button {
   position: fixed; z-index: 15; right: 30px; bottom: 28px;
   display: grid; place-items: center; width: 62px; height: 62px;
-  border: 0; border-radius: 50%; color: #fff; background: var(--green);
-  box-shadow: 0 9px 24px rgba(112, 25, 29, .22);
+  border: 0; border-radius: 50%; color: #fff; background: #C9050B;
+  box-shadow: 0 9px 24px #70191d38;
   font-size: 36px; font-weight: 400; line-height: 1;
   transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
 }
@@ -206,7 +204,9 @@ button { cursor: pointer; }
 
 @media (max-width: 700px) {
   .page-shell { width: min(100% - 30px, 560px); }
-  .site-header { min-height: 76px; }
+  .site-header { min-height: 70px; padding: 12px 15px; gap: 10px; }
+  .brand { gap: 9px; }
+  .portal-label { margin-left: auto; font-size: 8px; letter-spacing: .8px; }
   .brand-mark { width: 38px; height: 38px; }
   .brand-copy strong { font-size: 18px; }
   .brand-copy small { font-size: 7px; }
@@ -245,4 +245,19 @@ button { cursor: pointer; }
   .item-card { flex-basis: calc(50% - 6px); width: calc(50% - 6px); }
   .item-gallery { gap: 12px; }
   .search-wrap kbd { display: none; }
+}
+
+/*TOP LAYER STATUS DOT PLSPLS*/
+.site-header .portal-label .status-dot {
+  display: inline-block !important;
+  width: 8px !important;
+  height: 8px !important;
+  min-width: 8px !important;
+  flex: 0 0 8px !important;
+  border-radius: 50% !important;
+  background-color: #35D477 !important;
+  box-shadow: 0 0 0 4px rgba(53, 212, 119, 0.22) !important;
+  opacity: 1 !important;
+  position: relative;
+  z-index: 2;
 }
